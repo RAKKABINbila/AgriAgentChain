@@ -1,0 +1,6 @@
+data/
+models/*.pth
+copie/
+__pycache__/
+*.pyc
+venv/

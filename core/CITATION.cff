@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: "Rakkabi"
+    given-names: "Nabila"
+  - family-names: "Boutkhoum"
+    given-names: "Omar"
+title: "AgriAgentChain: Open-Source Middleware for Smart, Autonomous, and Verifiable Agriculture"
+version: 1.0.0-softx
+date-released: 2026-07-17
+url: "https://github.com/RAKKABINbila/AgriAgentChain"

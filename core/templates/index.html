@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriAgentChain - Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-deep: #0f2010; --green-mid: #1e4a1e; --green-bright: #4caf50;
+      --green-light: #2e7d32; --green-ghost: #eaf5e4; --amber: #f0a500;
+      --amber-light: #fff3cc; --red: #c0392b; --bg: #ffffff;
+      --surface: #ffffff; --surface2: #f4faf3; --border: rgba(76,175,80,0.25);
+      --border-bright: rgba(76,175,80,0.5); --text: #16241a;
+      --text-muted: #5c7a60; --radius: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1.5rem; display: flex; justify-content: center; overflow-x: hidden; }
+    body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(76,175,80,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(76,175,80,0.03) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; }
+    .wrapper { width: 100%; max-width: 1020px; display: flex; flex-direction: column; gap: 1.5rem; position: relative; z-index: 1; }
+    .header { display: flex; align-items: center; gap: 1rem; padding: 1.5rem 2rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); position: relative; overflow: hidden; }
+    .header-icon { width: 52px; height: 52px; background: linear-gradient(135deg, var(--green-mid), var(--green-bright)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 0 20px rgba(76,175,80,0.3); }
+    .header-text h1 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .header-nav { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .header-nav a { font-size: 12px; font-weight: 600; color: var(--text-muted); text-decoration: none; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); transition: all 0.2s ease; }
+    .header-nav a:hover { color: var(--text); border-color: var(--border-bright); }
+    .header-nav a:focus-visible { outline: 2px solid var(--green-bright); outline-offset: 2px; }
+    .status-pill { display: flex; align-items: center; gap: 6px; background: rgba(76,175,80,0.1); border: 1px solid var(--border-bright); border-radius: 99px; padding: 6px 14px; font-size: 11px; font-weight: 500; color: var(--green-light); }
+    .status-dot { width: 6px; height: 6px; background: var(--green-bright); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+    .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .card-title { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+    .card-title::before { content: ''; width: 3px; height: 14px; background: var(--green-bright); border-radius: 2px; }
+    .upload-zone { border: 1.5px dashed rgba(76,175,80,0.3); border-radius: 10px; padding: 2rem 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; cursor: pointer; position: relative; text-align: center; }
+    .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-preview { display: none; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .upload-preview.show { display: flex; }
+    .upload-preview img { width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; }
+    .sensor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .input-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .input-wrap { position: relative; }
+    .input-group input { width: 100%; padding: 0.75rem 0.85rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Space Mono', monospace; font-size: 13px; outline: none; }
+    .btn-launch { width: 100%; background: linear-gradient(135deg, var(--green-mid), var(--green-bright)); color: #fff; border: none; border-radius: 10px; padding: 1rem; font-size: 14px; font-weight: 600; font-family: 'Syne', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 20px rgba(76,175,80,0.25); }
+    .pipeline { display: none; flex-direction: column; gap: 0.6rem; margin-top: 1rem;}
+    .pipeline.show { display: flex; }
+    .pipeline-step { display: flex; align-items: center; gap: 12px; padding: 0.75rem 1rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text-muted); }
+    .pipeline-step.active { border-color: var(--green-bright); color: var(--text); }
+    .step-spinner { width: 14px; height: 14px; margin-left: auto; border: 2px solid rgba(76,175,80,0.2); border-top-color: var(--green-bright); border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
+    .pipeline-step.active .step-spinner { display: block; }
+    .pipeline-step.done .step-check { display: block; }
+    .step-check { margin-left: auto; color: var(--green-bright); display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .results-grid { display: none; grid-template-columns: 1fr; gap: 1rem; animation: fade-up 0.5s ease; margin-top: 1.5rem; }
+    .results-grid.show { display: grid; }
+    .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+    
+    .rapport-content p { margin-bottom: 0.8rem; color: #000; }
+.rapport-content strong { color: #289222; font-weight: 600; }
+.rapport-content ul { margin-left: 1.2rem; margin-bottom: 0.8rem; color: #000; }
+.rapport-content li { margin-bottom: 0.4rem; color: #000; }
+
+    .blockchain-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; border-left: 4px solid var(--green-bright); }
+    .blockchain-hash { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--green-light); word-break: break-all; background: #000; padding: 10px; border-radius: 4px; }
+    .block-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .copy-btn, .explorer-btn, .download-btn, .verify-btn { background: var(--green-mid); border: none; border-radius: 6px; padding: 8px 15px; font-size: 11px; color: white; cursor: pointer; text-decoration: none; display: inline-block; text-align: center;}
+    .explorer-btn { background: #333; }
+    .download-btn { background: var(--amber); color: #1a1a1a; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .download-btn:hover { opacity: 0.9; }
+    .verify-btn { background: transparent; border: 1px solid var(--border-bright); color: var(--green-light); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .verify-btn:hover { background: rgba(76,175,80,0.1); }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <div class="header">
+    <div class="header-icon">🍓</div>
+    <div class="header-text">
+      <h1>AgriAgentChain</h1>
+      <p>Architecture en 4 couches : IoT, IA Agentique & Blockchain</p>
+    </div>
+    <div class="header-nav">
+      <a href="/verify">🔎 Vérification Consommateur</a>
+      <a href="/alerts">🚨 Alertes</a>
+    </div>
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      Système actif
+    </div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" id="mainForm">
+    <div class="main-grid">
+      <div class="card">
+        <div class="card-title">Flux de Perception (Drones)</div>
+        <div class="upload-zone" id="dropZone">
+          <input type="file" name="file" id="fileInput" accept="image/*" required>
+          <div class="upload-icon-wrap">📷</div>
+          <span class="upload-label">Importer l'image du champ</span>
+        </div>
+        <div class="upload-preview" id="preview">
+          <img id="previewImg" src="" alt="Aperçu">
+          <div class="upload-preview-name">✓ Image chargée</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Flux de Perception (IoT)</div>
+        <div class="sensor-grid">
+          <div class="input-group">
+            <label>Humidité Sol (%)</label>
+            <div class="input-wrap">
+              <input type="number" name="humidity" id="humidity" step="0.1" required>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Température Air (°C)</label>
+            <div class="input-wrap">
+              <input type="number" name="temperature" id="temperature" step="0.1" required>
+            </div>
+          </div>
+          <div class="input-group" style="grid-column: span 2;">
+            <label>Température Logistique (°C)</label>
+            <div class="input-wrap">
+              <input type="number" name="truck_temp" id="truckTemp" step="0.1" required>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <button type="submit" class="btn-launch" id="launchBtn">
+        <span>Lancer le Bridge Agentique</span>
+      </button>
+    </div>
+  </form>
+
+  <div class="pipeline" id="pipeline">
+    <div class="pipeline-step" id="step1">🔍 Perception & Analyse CNN... <div class="step-spinner"></div><span class="step-check">✓</span></div>
+    <div class="pipeline-step" id="step2">🤖 Raisonnement Multi-Agents... <div class="step-spinner"></div><span class="step-check">✓</span></div>
+    <div class="pipeline-step" id="step3">⛓ Ancrage Cryptographique (SHA-256)... <div class="step-spinner"></div><span class="step-check">✓</span></div>
+  </div>
+
+  {% if results %}
+  <div class="results-grid show">
+    <div class="result-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <div style="color:var(--green-bright); font-weight:bold; font-family: 'Syne', sans-serif; font-size:12px; letter-spacing:0.05em;">📋 RAPPORT DE DÉCISION AGENTIQUE</div>
+          <a href="/download_report/{{ results.hash }}" class="download-btn" download>
+            ⬇ Télécharger le rapport (PDF)
+          </a>
+        </div>
+        <div class="rapport-content" style="font-size:14px; line-height:1.6; color: #ddd;">
+            {{ results.rapport | safe }}
+        </div>
+    </div>
+
+    <div class="blockchain-block">
+      <div style="font-size: 11px; color: var(--text-muted); font-family: 'Syne', sans-serif;">PREUVE D'IMMUABILITÉ (TRANSACTION ID)</div>
+      <div class="blockchain-hash" id="hashDisplay">{{ results.hash }}</div>
+      <div class="block-actions">
+        <button class="copy-btn" onclick="copyHash()">Copier TX ID</button>
+        <a href="/explorer" class="explorer-btn" target="_blank">Consulter le Ledger (Web)</a>
+        <a href="/download_report/{{ results.hash }}" class="download-btn" download>⬇ PDF</a>
+        <a href="/verify?hash={{ results.hash }}" class="verify-btn" target="_blank">🔎 Vérifier (vue Consommateur)</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  const fileInput = document.getElementById('fileInput');
+  const preview = document.getElementById('preview');
+  const previewImg = document.getElementById('previewImg');
+  const dropZone = document.getElementById('dropZone');
+
+  fileInput.addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) {
+        previewImg.src = URL.createObjectURL(f);
+        preview.classList.add('show');
+        dropZone.style.display = 'none';
+    }
+  });
+
+  const form = document.getElementById('mainForm');
+  const pipeline = document.getElementById('pipeline');
+  const steps = [document.getElementById('step1'), document.getElementById('step2'), document.getElementById('step3')];
+
+  form.addEventListener('submit', () => {
+    pipeline.classList.add('show');
+    let i = 0;
+    function next() {
+        if(i>0) { steps[i-1].classList.remove('active'); steps[i-1].classList.add('done'); }
+        if(i<3) { steps[i].classList.add('active'); i++; setTimeout(next, 1500); }
+    }
+    next();
+  });
+
+  function copyHash() {
+    const h = document.getElementById('hashDisplay').textContent;
+    navigator.clipboard.writeText(h);
+    alert("Transaction ID copié !");
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+version: '3.8'
+services:
+  # Base de données pour stocker l'humidité, température, etc.
+  mongodb:
+    image: mongo:latest
+    container_name: agri_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # Interface Web pour voir vos données (Dashboard technique)
+  mongo-express:
+    image: mongo-express:latest
+    container_name: agri_viewer
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongodb
+
+volumes:
+  mongo_data:

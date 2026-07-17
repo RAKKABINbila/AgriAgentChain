@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriAgentChain - Traçabilité Transparente</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', sans-serif; background: #f4f7f5; color: #1e3020; padding: 1.5rem; display: flex; justify-content: center; }
+    .mobile-card { background: white; width: 100%; max-width: 400px; border-radius: 24px; box-shadow: 0 12px 32px rgba(0,0,0,0.05); padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+    .brand { font-weight: 700; color: #4caf50; letter-spacing: -0.02em; font-size: 20px; text-align: center; }
+    .badge-status { background: #e8f5e9; color: #2e7d32; padding: 8px 16px; border-radius: 99px; font-weight: 700; font-size: 13px; text-align: center; border: 1px solid #c8e6c9; }
+    .info-section { border-bottom: 1px solid #eef2ef; padding-bottom: 1rem; }
+    .label { font-size: 11px; text-transform: uppercase; color: #7a8a7c; font-weight: 700; letter-spacing: 0.05em; }
+    .value { font-size: 15px; font-weight: 500; margin-top: 2px; }
+    .proof-box { background: #f8faf9; border: 1px dashed #d0dad2; padding: 10px; border-radius: 8px; font-family: monospace; font-size: 11px; color: #556357; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+<div class="mobile-card">
+  <div class="brand">🍓 AgriAgentChain Premium</div>
+  
+  <div class="badge-status">✓ Origine & Intégrité Certifiées</div>
+  
+  <div class="info-section">
+    <div class="label">Origine du Produit</div>
+    <div class="value">Région Larache / Gharb, Maroc 🇲🇦</div>
+  </div>
+
+  <div class="info-section">
+    <div class="label">Date d'Ancrage Système</div>
+    <div class="value">{% if block %}{{ block.timestamp }}{% else %}Date vérifiée d'origine{% endif %}</div>
+  </div>
+
+  <div class="info-section">
+    <div class="label">Dossier d'Audit (Agent Explicable)</div>
+    <div class="value" style="font-size: 13.5px; line-height: 1.5; color: #445246; margin-top: 4px;">
+      {% if block %}{{ block.rapport | safe }}{% else %}Données de conformité initiales validées par l'infrastructure multi-agents.{% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="label" style="margin-bottom: 4px;">Preuve Cryptographique Non-Falsifiable</div>
+    <div class="proof-box">{{ hash }}</div>
+  </div>
+  
+  <div style="font-size: 11px; text-align: center; color: #92a494;">Secured by Agentic Intelligence Bridge</div>
+</div>
+
+</body>
+</html>

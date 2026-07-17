@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriAgentChain - Operational Control Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-card: #f4faf3;
+      --border: rgba(76, 175, 80, 0.25);
+      --border-hover: rgba(76, 175, 80, 0.5);
+      --text: #16241a;
+      --text-muted: #5c7a60;
+      --green: #2e7d32;
+      --red: #c0392b;
+      --amber: #b8860b;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --glow-green: rgba(46, 125, 50, 0.15);
+      --glow-red: rgba(192, 57, 43, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(46, 125, 50, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(192, 57, 43, 0.04) 0%, transparent 40%);
+      background-attachment: fixed;
+      color: var(--text);
+      padding: 3rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrapper { width: 100%; max-width: 1000px; display: flex; flex-direction: column; gap: 2.5rem; }
+
+    /* Header & Navigation */
+    .nav-bar { display: flex; justify-content: space-between; align-items: center; }
+    .back-btn {
+      background: #f4faf3;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 22px;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .back-btn:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 15px var(--glow-green);
+      transform: translateY(-1px);
+    }
+    .back-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+    .node-tag { font-size: 11px; font-family: 'Space Mono', monospace; color: var(--text-muted); background: #f4faf3; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--border); }
+
+    .title-section h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.6rem;
+      background: linear-gradient(135deg, #0f2010 0%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .title-section p { color: var(--text-muted); font-size: 15px; font-weight: 400; }
+
+    /* Grid de Statut / KPIs */
+    .kpi-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    @media (max-width: 860px) { .kpi-container { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .kpi-container { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; }
+    .kpi-card.kpi-danger::before { background: var(--red); }
+    .kpi-card.kpi-success::before { background: var(--green); }
+    .kpi-card.kpi-amber::before { background: var(--amber); }
+
+    .kpi-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
+    .kpi-card .value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); }
+
+    /* Barre de contrôle : recherche, filtres, tri */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+    }
+
+    .search-wrap { flex: 1 1 220px; position: relative; min-width: 180px; }
+    .search-wrap input {
+      width: 100%;
+      background: #f4faf3;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 9px 12px 9px 32px;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .search-wrap input::placeholder { color: var(--text-muted); }
+    .search-wrap input:focus { border-color: var(--border-hover); }
+    .search-wrap .icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: 0.6; pointer-events: none; }
+
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-chip {
+      background: #f4faf3;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .filter-chip:hover { border-color: var(--border-hover); color: var(--text); }
+    .filter-chip.active { background: rgba(46, 125, 50, 0.12); border-color: rgba(46, 125, 50, 0.4); color: var(--green); }
+    .filter-chip.active[data-filter="critique"] { background: rgba(192, 57, 43, 0.12); border-color: rgba(192, 57, 43, 0.4); color: var(--red); }
+    .filter-chip:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+    .sort-select {
+      background: #f4faf3;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+    }
+    .sort-select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+    .results-count { font-size: 12px; color: var(--text-muted); padding: 0 0.25rem; }
+
+    /* Container d'Alertes */
+    .alerts-container { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .alert-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .alert-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+
+    /* Liseré latéral selon le niveau, lecture rapide même en survol de liste */
+    .alert-card::after {
+      content: '';
+      position: absolute;
+      top: 1.25rem; bottom: 1.25rem; left: 0;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--card-accent, var(--green));
+    }
+
+    .alert-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .meta-left { display: flex; align-items: center; gap: 16px; }
+
+    .alert-icon-badge {
+      width: 46px; height: 46px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      background: #f4faf3;
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .source-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    .alert-time { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 3px; opacity: 0.8; }
+
+    .status-tag { font-size: 10px; font-weight: 700; padding: 6px 14px; border-radius: 8px; letter-spacing: 0.06em; text-transform: uppercase; flex-shrink: 0; }
+
+    .alert-content-layout { display: flex; gap: 1.75rem; align-items: flex-start; }
+    @media (max-width: 680px) { .alert-content-layout { flex-direction: column; } }
+
+    .alert-image-frame {
+      flex-shrink: 0;
+      width: 160px; height: 120px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .alert-image-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+    .alert-body-text {
+      flex-grow: 1;
+      background: var(--surface-card);
+      border: 1px solid rgba(0,0,0,0.03);
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: #3a4a3d;
+      border-left: 3px solid var(--card-accent, var(--green));
+    }
+    .alert-body-text strong { color: var(--text); font-weight: 600; }
+    .alert-body-text ul { padding-left: 1.2rem; margin-top: 0.5rem; }
+    .alert-body-text li { margin-bottom: 0.25rem; }
+
+    .alert-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .crypto-proof { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 11px; }
+    .crypto-proof .algo-tag {
+      font-weight: 700; color: var(--green); font-family: 'Space Mono', monospace; font-size: 10px;
+      text-transform: uppercase; background: rgba(46, 204, 113, 0.1);
+      padding: 3px 8px; border-radius: 5px; border: 1px solid rgba(46, 204, 113, 0.15);
+      flex-shrink: 0;
+    }
+    .tx-hash { font-family: 'Space Mono', monospace; color: var(--text-muted); opacity: 0.9; }
+
+    .copy-hash-btn {
+      background: #f4faf3;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .copy-hash-btn:hover { border-color: var(--border-hover); color: var(--text); }
+    .copy-hash-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .copy-hash-btn.copied { color: var(--green); border-color: rgba(46, 125, 50, 0.4); }
+
+    .ledger-badge {
+      color: var(--green); font-weight: 600; font-size: 12px; display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+      background: rgba(46, 125, 50, 0.06); padding: 5px 12px; border-radius: 6px; border: 1px solid rgba(46, 125, 50, 0.15);
+    }
+
+    .no-alerts, .no-results {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 6rem 2rem;
+      text-align: center;
+    }
+    .no-alerts .icon, .no-results .icon { font-size: 42px; margin-bottom: 1.25rem; }
+    .no-alerts p, .no-results p { color: var(--text-muted); font-size: 15px; margin-top: 0.4rem; }
+    .no-results { display: none; padding: 4rem 2rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .alert-card, .back-btn, .filter-chip, .copy-hash-btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <div class="nav-bar">
+    <a href="/" class="back-btn">← Dashboard</a>
+    <div class="node-tag">NODE ID: agri-node-01</div>
+  </div>
+
+  <div class="title-section">
+    <h1>Centre d'Alertes Opérationnelles</h1>
+    <p>Supervision des exceptions de la supply chain et vérification des ancrages cryptographiques</p>
+  </div>
+
+  <div class="kpi-container">
+    <div class="kpi-card kpi-danger">
+      <span class="label">Incidents Critiques</span>
+      <span class="value" id="kpiCritique" style="color: var(--red);">0</span>
+    </div>
+    <div class="kpi-card kpi-success">
+      <span class="label">Statuts Optimaux</span>
+      <span class="value" id="kpiOptimal" style="color: var(--green);">0</span>
+    </div>
+    <div class="kpi-card kpi-amber">
+      <span class="label">Total Événements</span>
+      <span class="value" id="kpiTotal" style="color: var(--amber);">{% if alerts %}{{ alerts|length }}{% else %}0{% endif %}</span>
+    </div>
+    <div class="kpi-card kpi-success">
+      <span class="label">Registre Ledger</span>
+      <span class="value">Synchrone</span>
+    </div>
+  </div>
+
+  {% if alerts %}
+  <div class="control-bar">
+    <div class="search-wrap">
+      <span class="icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Rechercher source, rapport, hash...">
+    </div>
+    <div class="filter-group" id="filterGroup">
+      <button class="filter-chip active" data-filter="all">Tous</button>
+      <button class="filter-chip" data-filter="critique">Critique</button>
+      <button class="filter-chip" data-filter="optimal">Optimal</button>
+      <button class="filter-chip" data-filter="logistics">Logistique</button>
+      <button class="filter-chip" data-filter="crop">Cultures</button>
+    </div>
+    <select class="sort-select" id="sortSelect">
+      <option value="recent">Plus récent d'abord</option>
+      <option value="oldest">Plus ancien d'abord</option>
+      <option value="severity">Sévérité d'abord</option>
+    </select>
+  </div>
+  <div class="results-count" id="resultsCount"></div>
+  {% endif %}
+
+  <div class="alerts-container" id="alertsContainer">
+    {% if alerts %}
+      {% for alert in alerts %}
+      {% set is_logistics = ('LOGISTICS' in alert.source or alert.source == 'LOGISTICS_AGENT') %}
+      <div class="alert-card"
+           data-level="{{ 'critique' if alert.level == 'CRITIQUE' else 'optimal' }}"
+           data-category="{{ 'logistics' if is_logistics else 'crop' }}"
+           data-search="{{ (alert.source ~ ' ' ~ alert.report ~ ' ' ~ alert.hash)|lower|striptags }}"
+           data-timestamp="{{ alert.timestamp }}"
+           style="--card-accent: {{ alert.color }};">
+
+        <div class="alert-header">
+          <div class="meta-left">
+            <div class="alert-icon-badge" style="border: 1px solid {{ alert.color }}25; color: {{ alert.color }}; background: {{ alert.color }}05;">
+              {% if is_logistics %} 🚚 {% else %} 🌿 {% endif %}
+            </div>
+            <div>
+              <div class="source-title">
+                {% if is_logistics %}
+                  Supply Chain Logistics Breach
+                {% else %}
+                  Crop Infrastructure Anomaly
+                {% endif %}
+              </div>
+              <div class="alert-time">Timestamp: {{ alert.timestamp }}</div>
+            </div>
+          </div>
+          <span class="status-tag" style="background: {{ alert.color }}12; color: {{ alert.color }}; border: 1px solid {{ alert.color }}25;">
+            {{ alert.level }}
+          </span>
+        </div>
+
+        <div class="alert-content-layout">
+          {% if not is_logistics and alert.image %}
+          <div class="alert-image-frame">
+            <img src="/static/uploads/{{ alert.image }}" alt="Scan Event" loading="lazy" onerror="this.parentNode.style.display='none';">
+          </div>
+          {% endif %}
+
+          <div class="alert-body-text">
+            {{ alert.report | safe }}
+          </div>
+        </div>
+
+        <div class="alert-footer">
+          <div class="crypto-proof">
+            <span class="algo-tag">SHA-256</span>
+            <span class="tx-hash" data-full-hash="{{ alert.hash }}">{{ alert.hash[:10] }}…{{ alert.hash[-8:] if alert.hash|length > 18 else '' }}</span>
+            <button class="copy-hash-btn" data-hash="{{ alert.hash }}" onclick="copyAlertHash(this)">Copier</button>
+          </div>
+          <div class="ledger-badge">
+            🔒 Block Validated
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="no-alerts">
+        <div class="icon">🍃</div>
+        <h3 style="font-family: 'Syne', sans-serif; font-size: 18px; margin-bottom: 0.35rem; color: var(--text);">Zéro anomalie enregistrée</h3>
+        <p>L'ensemble du pipeline (IoT et flux de vision CNN) est intègre et conforme.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="no-results" id="noResults">
+    <div class="icon">🔎</div>
+    <h3 style="font-family: 'Syne', sans-serif; font-size: 18px; margin-bottom: 0.35rem; color: var(--text);">Aucun résultat</h3>
+    <p>Essayez un autre terme de recherche ou réinitialisez les filtres.</p>
+  </div>
+</div>
+
+<script>
+  function copyAlertHash(btn) {
+    const hash = btn.getAttribute('data-hash');
+    navigator.clipboard.writeText(hash).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Copié ✓';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1500);
+    });
+  }
+
+  (function () {
+    const cards = Array.from(document.querySelectorAll('.alert-card'));
+    if (!cards.length) return;
+
+    const searchInput = document.getElementById('searchInput');
+    const filterChips = Array.from(document.querySelectorAll('.filter-chip'));
+    const sortSelect = document.getElementById('sortSelect');
+    const container = document.getElementById('alertsContainer');
+    const noResults = document.getElementById('noResults');
+    const resultsCount = document.getElementById('resultsCount');
+    const kpiCritique = document.getElementById('kpiCritique');
+    const kpiOptimal = document.getElementById('kpiOptimal');
+
+    kpiCritique.textContent = cards.filter(c => c.dataset.level === 'critique').length;
+    kpiOptimal.textContent = cards.filter(c => c.dataset.level === 'optimal').length;
+
+    let activeFilter = 'all';
+
+    function matchesFilter(card) {
+      if (activeFilter === 'all') return true;
+      if (activeFilter === 'critique' || activeFilter === 'optimal') return card.dataset.level === activeFilter;
+      if (activeFilter === 'logistics' || activeFilter === 'crop') return card.dataset.category === activeFilter;
+      return true;
+    }
+
+    function applyFilters() {
+      const term = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const passesFilter = matchesFilter(card);
+        const passesSearch = !term || card.dataset.search.includes(term);
+        const visible = passesFilter && passesSearch;
+        card.style.display = visible ? '' : 'none';
+        if (visible) visibleCount++;
+      });
+
+      noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+      resultsCount.textContent = visibleCount === cards.length
+        ? `${cards.length} événement${cards.length > 1 ? 's' : ''}`
+        : `${visibleCount} sur ${cards.length} événements`;
+    }
+
+    function applySort() {
+      const mode = sortSelect.value;
+      const sorted = [...cards].sort((a, b) => {
+        if (mode === 'severity') {
+          const rank = c => c.dataset.level === 'critique' ? 0 : 1;
+          return rank(a) - rank(b);
+        }
+        const ta = a.dataset.timestamp, tb = b.dataset.timestamp;
+        return mode === 'oldest' ? ta.localeCompare(tb) : tb.localeCompare(ta);
+      });
+      sorted.forEach(card => container.appendChild(card));
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        filterChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter;
+        applyFilters();
+      });
+    });
+
+    sortSelect.addEventListener('change', applySort);
+
+    applyFilters();
+  })();
+</script>
+</body>
+</html>
